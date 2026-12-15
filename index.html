@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLAYVERSE</title>
+<style>
+:root{
+  --bg:#0f1220; --panel:#181c2f; --ink:#eef0f8; --dim:#9aa0bb; --line:#2a3050;
+  --accent:#ffcc4d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+body{min-height:100vh;
+  background:
+    radial-gradient(800px 400px at 15% -10%, #2b2160 0%, transparent 60%),
+    radial-gradient(700px 380px at 100% 0%, #123a52 0%, transparent 60%),
+    var(--bg)}
+header{max-width:1080px;margin:0 auto;padding:36px 24px 8px;display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--accent);display:grid;place-items:center;
+  box-shadow:0 4px 0 #b8861a}
+.logo svg{width:28px;height:28px}
+h1{margin:0;font-size:32px;font-weight:900;letter-spacing:2px;font-style:italic}
+.w1{color:var(--ink)} .w2{background:linear-gradient(90deg,#ffcc4d,#ff6b9a,#b48cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:2px 0 0;color:var(--dim);font-size:14px}
+main{max-width:1080px;margin:0 auto;padding:20px 24px 60px}
+h2{font-size:15px;color:var(--dim);font-weight:600;margin:18px 0 14px;letter-spacing:.3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+a.game{display:block;text-decoration:none;color:inherit;background:var(--panel);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s}
+a.game:hover,a.game:focus-visible{transform:translateY(-6px);border-color:var(--c);
+  box-shadow:0 14px 30px -10px var(--c);outline:none}
+.art{aspect-ratio:4/3;position:relative;overflow:hidden}
+.art svg{width:100%;height:100%;display:block;transition:transform .35s ease}
+a.game:hover .art svg{transform:scale(1.06)}
+.play{position:absolute;right:12px;bottom:12px;background:var(--c);color:#111;font-weight:800;
+  font-size:13px;padding:7px 14px;border-radius:999px;opacity:0;transform:translateY(6px);
+  transition:.18s}
+a.game:hover .play,a.game:focus-visible .play{opacity:1;transform:none}
+.info{padding:14px 16px 16px}
+.info h3{margin:0 0 4px;font-size:18px}
+.info p{margin:0;color:var(--dim);font-size:13.5px;line-height:1.45}
+.tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tags span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#ffffff10;color:#cfd3e6}
+footer{text-align:center;color:#5d6382;font-size:12px;padding:0 0 30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="#1a1330"><rect x="2" y="7" width="20" height="11" rx="5"/><rect x="6" y="10" width="2" height="5" fill="#ffcc4d"/><rect x="4.5" y="11.5" width="5" height="2" fill="#ffcc4d"/><circle cx="16" cy="11" r="1.3" fill="#ffcc4d"/><circle cx="18.5" cy="13.5" r="1.3" fill="#ffcc4d"/></svg>
+  </div>
+  <div>
+    <h1><span class="w1">PLAY</span><span class="w2">VERSE</span></h1>
+    <p>직접 만든 게임 모음 · 아이콘을 누르면 바로 시작해요</p>
+  </div>
+</header>
+
+<main>
+  <h2>전체 게임</h2>
+  <div class="grid">
+
+    <a class="game" href="https://jaycestart.github.io/mirinae-raid/" style="--c:#b48cff">
+      <div class="art">
+        <svg viewBox="0 0 400 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="mrSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0f3d"/><stop offset="1" stop-color="#3f1d6b"/></linearGradient>
+            <radialGradient id="mrGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff6b9a" stop-opacity=".8"/><stop offset="1" stop-color="#ff6b9a" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#mrSky)"/>
+          <g fill="#fff">
+            <circle cx="30" cy="40" r="1.5"/><circle cx="90" cy="120" r="1"/><circle cx="160" cy="30" r="1.8"/>
+            <circle cx="350" cy="60" r="1.2"/><circle cx="370" cy="200" r="1.6"/><circle cx="60" cy="230" r="1.2"/>
+            <circle cx="250" cy="150" r="1"/><circle cx="310" cy="260" r="1.4"/><circle cx="20" cy="150" r="1"/>
+          </g>
+          <!-- 해적 두목 -->
+          <circle cx="270" cy="95" r="80" fill="url(#mrGlow)"/>
+          <path d="M215 95 q55 -70 110 0 l-10 30 h-90z" fill="#2a1a40" stroke="#ff6b9a" stroke-width="3"/>
+          <path d="M205 80 h130 l-20 -22 h-90z" fill="#141022"/>
+          <circle cx="270" cy="66" r="9" fill="#f3e9d2"/><path d="M262 76 l16 0 M265 74 l10 6 M275 74 l-10 6" stroke="#f3e9d2" stroke-width="2"/>
+          <circle cx="250" cy="102" r="7" fill="#ff6b9a"/><circle cx="290" cy="102" r="7" fill="#ff6b9a"/>
+          <!-- 적 탄 -->
+          <g fill="#ff9ec0"><circle cx="230" cy="150" r="5"/><circle cx="270" cy="160" r="5"/><circle cx="310" cy="150" r="5"/><circle cx="200" cy="180" r="4"/><circle cx="340" cy="180" r="4"/></g>
+          <!-- 내 우주선 탄 -->
+          <g fill="#ffe27a"><rect x="117" y="150" width="4" height="18" rx="2"/><rect x="131" y="130" width="4" height="18" rx="2"/><rect x="124" y="100" width="4" height="18" rx="2"/></g>
+          <!-- 내 우주선 -->
+          <g transform="translate(126 225)">
+            <path d="M0 -36 L18 14 L0 6 L-18 14Z" fill="#e8ecff" stroke="#7fd3ff" stroke-width="3"/>
+            <circle cy="-10" r="6" fill="#7fd3ff"/>
+            <path d="M-8 12 L0 34 L8 12Z" fill="#ffb347"/>
+          </g>
+        </svg>
+        <span class="play">플레이 ▶</span>
+      </div>
+      <div class="info">
+        <h3>미리내 레이드</h3>
+        <p>해적 두목 6명을 차례로 쓰러뜨리는 보스 슈팅 게임</p>
+        <div class="tags"><span>슈팅</span><span>보스전</span><span>혼자</span></div>
+      </div>
+    </a>
+
+    <a class="game" href="https://jaycestart.github.io/sullae-run/" style="--c:#5be08a">
+      <div class="art">
+        <svg viewBox="0 0 400 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="srSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd4ff"/><stop offset="1" stop-color="#d9f4ff"/></linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#srSky)"/>
+          <g fill="#fff" opacity=".85"><ellipse cx="80" cy="50" rx="34" ry="12"/><ellipse cx="310" cy="38" rx="40" ry="13"/></g>
+          <!-- 발판 -->
+          <g fill="#3c9a52"><rect x="0" y="262" width="400" height="38"/><rect x="40" y="190" width="120" height="14" rx="4"/><rect x="230" y="130" width="130" height="14" rx="4"/></g>
+          <g fill="#8a5a33"><rect x="0" y="274" width="400" height="26"/><rect x="40" y="200" width="120" height="6"/><rect x="230" y="140" width="130" height="6"/></g>
+          <!-- 도망자 -->
+          <g transform="translate(290 98)">
+            <rect x="-16" y="-16" width="32" height="32" rx="9" fill="#4da3ff"/>
+            <circle cx="-5" cy="-4" r="4" fill="#fff"/><circle cx="7" cy="-4" r="4" fill="#fff"/>
+            <circle cx="-4" cy="-4" r="2" fill="#123"/><circle cx="8" cy="-4" r="2" fill="#123"/>
+            <path d="M-4 7 q5 4 10 0" stroke="#123" stroke-width="2" fill="none"/>
+            <path d="M-30 -4 h-12 M-30 6 h-18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <!-- 술래 -->
+          <g transform="translate(110 158)">
+            <rect x="-18" y="-18" width="36" height="36" rx="10" fill="#ff5a4e"/>
+            <path d="M-14 -24 l6 8 l6 -10 l6 10 l6 -8 l2 8 h-28z" fill="#ffcc4d"/>
+            <path d="M-11 -6 l8 3 M11 -6 l-8 3" stroke="#3a0d0d" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="-5" cy="1" r="2.4" fill="#3a0d0d"/><circle cx="6" cy="1" r="2.4" fill="#3a0d0d"/>
+            <path d="M-6 10 h12" stroke="#3a0d0d" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M28 -6 q20 -26 50 -30" stroke="#ff5a4e" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+          </g>
+          <text x="200" y="245" text-anchor="middle" font-size="22" font-weight="800" fill="#1f5f30" font-family="sans-serif">잡아라!</text>
+        </svg>
+        <span class="play">플레이 ▶</span>
+      </div>
+      <div class="info">
+        <h3>술래 런</h3>
+        <p>방 코드로 친구를 불러 함께 하는 온라인 술래잡기</p>
+        <div class="tags"><span>술래잡기</span><span>온라인</span><span>친구와</span></div>
+      </div>
+    </a>
+
+  </div>
+</main>
+<footer>게임은 계속 추가될 예정이에요</footer>
+</body>
+</html>
