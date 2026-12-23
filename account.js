@@ -37,6 +37,11 @@ PV.init=()=>ini||(ini=(async()=>{
   return{firebase,auth:au,db}})().catch(e=>{ini=null;if(PV.state==='boot'){PV.state='out';PV._ok(null);emit('boot')}throw e}));
 PV.db=()=>PV.init().then(f=>f.db);
 
+// 관리자인지. 화면을 보일지만 정하고, 실제 권한은 Firebase 규칙이 정한다
+PV.isAdmin=()=>!!PV.user&&BAN.test(PV.user.id);
+// 마지막 접속 시각은 한 시간에 한 번만 적는다
+subs.push(u=>{if(!u||why==='delete')return;const k='pv-seen',[id,t]=(ls.get(k)||'').split('|');if(id===u.uid&&Date.now()-t<36e5)return;ls.set(k,u.uid+'|'+Date.now());db.ref('users/'+u.uid).update({id:u.id,last:firebase.database.ServerValue.TIMESTAMP}).catch(()=>ls.del(k))});
+
 /* ---- 로그아웃 · 계정 삭제 ---- */
 // 로그아웃 전에 부를 일(저장 올리기). 실패하면 로그아웃을 멈추고 알린다
 PV.beforeLogout=f=>{hooks.push(f);return()=>{const i=hooks.indexOf(f);if(i>=0)hooks.splice(i,1)}};
@@ -133,7 +138,7 @@ ${up?`<label class="pv-f">비밀번호 한 번 더<input class="pv-i" name="p2" 
       if(!PV.user)await new Promise(r=>{const un=PV.on(u=>{if(u){un();r()}})});
       if(bg&&bg.contains(f))close();PV.toast(up?`환영해요, ${id}님!`:`${id}님, 로그인했어요`)}
     catch(q){why=null;msg(errT(q));go.disabled=false;go.textContent=up?'가입하기':'로그인'}}}
-function panel(){const b=show(`<div class="pv-br">PLAYVERSE</div><h2>${esc(PV.user.id)}님</h2><p>PLAYVERSE의 모든 게임에 이 아이디로 로그인되어 있어요. 로그아웃하면 모든 게임에서 함께 로그아웃돼요.</p><p class="pv-msg"></p><button class="pv-go" data-o>로그아웃</button><button class="pv-sub" data-x>닫기</button><div class="pv-ft">${PRIV()}<button data-d>계정 삭제</button></div>`),msg=b.querySelector('.pv-msg'),o=b.querySelector('[data-o]');
+function panel(){const b=show(`<div class="pv-br">PLAYVERSE</div><h2>${esc(PV.user.id)}님</h2><p>PLAYVERSE의 모든 게임에 이 아이디로 로그인되어 있어요. 로그아웃하면 모든 게임에서 함께 로그아웃돼요.</p><p class="pv-msg"></p><button class="pv-go" data-o>로그아웃</button><button class="pv-sub" data-x>닫기</button>${PV.isAdmin()?`<p><a href="${BASE}admin.html">관리자 화면 열기</a></p>`:''}<div class="pv-ft">${PRIV()}<button data-d>계정 삭제</button></div>`),msg=b.querySelector('.pv-msg'),o=b.querySelector('[data-o]');
   bg.dataset.x='1';b.querySelector('[data-x]').onclick=()=>close();b.querySelector('[data-d]').onclick=del;let force=false;
   o.onclick=async()=>{o.disabled=true;msg.textContent='';try{await PV.logout(force);close();PV.toast('로그아웃했어요')}catch(e){o.disabled=false;force=true;msg.textContent='아직 계정에 저장하지 못한 기록이 있어요. 인터넷을 확인하고 다시 누르거나, 그대로 로그아웃하려면 한 번 더 누르세요.';o.textContent='그래도 로그아웃'}}}
 function del(){const b=show(`<div class="pv-br">PLAYVERSE</div><h2>계정 삭제</h2><p><b>${esc(PV.user.id)}</b> 계정과 모든 게임의 기록, 친구 목록이 서버에서 지워져요. <b>되돌릴 수 없어요.</b></p><form><label class="pv-f">비밀번호 확인<input class="pv-i" name="pw" type="password" autocomplete="current-password" maxlength="64"></label><p class="pv-msg"></p><button class="pv-go red" type="submit">영구 삭제</button><button class="pv-sub" type="button" data-x>취소</button></form>`),f=b.querySelector('form'),go=f.querySelector('.pv-go'),msg=f.querySelector('.pv-msg');
