@@ -112,6 +112,12 @@ function close(keep){if(!bg)return;bg.remove();bg=null;PV.isOpen=false;const f=P
 PV.close=()=>close();
 function ask(html,f){const go=()=>{const b=show(html);b.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{close(true);f(x.dataset.r);if(queue.length)queue.shift()()})};if(bg)queue.push(go);else body(go)}
 PV.toast=t=>body(()=>{css();document.querySelectorAll('.pv-toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='pv-toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)});
+// 만 14세 미만은 보호자 동의 없이 가입시킬 수 없어 가입을 막는다. 생년월일은 나이만 재고 어디에도 저장하지 않는다.
+// 막힌 기기는 하루 동안 다시 가입할 수 없고(YOUNG 에 막힌 때만 적는다), 로그인 없이는 계속 할 수 있다
+const YOUNG='pv-young';PV.guestOk=()=>!!ls.get(YOUNG);
+function ageOf(v){const m=/^(\d{4})(\d\d)(\d\d)$/.exec(v.replace(/[^0-9]/g,''));if(!m)return null;const y=+m[1],o=+m[2],d=+m[3],t=new Date(Date.UTC(y,o-1,d)),n=new Date(Date.now()+324e5);
+  if(t.getUTCMonth()!==o-1||t.getUTCDate()!==d||y<1900||t>n)return null;return n.getUTCFullYear()-y-(n.getUTCMonth()+1<o||n.getUTCMonth()+1===o&&n.getUTCDate()<d?1:0)}
+function young(){const b=show(`<div class="pv-br">PLAYVERSE</div><h2>지금은 가입할 수 없어요</h2><p>만 14세 미만은 계정을 만들 수 없어요. 입력한 생년월일은 저장하지 않았어요.</p><p><b>로그인하지 않아도 게임은 할 수 있어요.</b> 기록은 이 기기에만 저장돼요.</p><button class="pv-go" data-x>로그인 없이 하기</button>`);bg.dataset.x='1';b.querySelector('[data-x]').onclick=()=>close()}
 function errT(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');
   if(/already-in-use/.test(c))return'이미 있는 아이디예요. 다른 아이디를 고르거나 로그인하세요.';
   if(/invalid-cred|invalid-login|wrong-pass|user-not-found/.test(c))return'아이디나 비밀번호가 틀렸어요.';
@@ -121,20 +127,21 @@ function errT(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');
   return'문제가 생겼어요. 잠시 뒤에 다시 해 주세요.'+(c?` (${c})`:'')}
 const PRIV=()=>`<a href="${PV.privacy}" target="_blank" rel="noopener">개인정보 안내</a>`;
 PV.open=(tab,opt)=>new Promise(done=>body(()=>{PV.onclose=done;PV.user?panel():form(tab==='up'?'up':'in',opt&&opt.note)}));
-function form(tab,note,keep){const up=tab==='up',b=show(`<div class="pv-br">PLAYVERSE</div><h2>${up?'회원가입':'로그인'}</h2>${note?`<p>${esc(note)}</p>`:''}
+function form(tab,note,keep){const up=tab==='up';if(up&&Date.now()-ls.get(YOUNG)<864e5)return young();const b=show(`<div class="pv-br">PLAYVERSE</div><h2>${up?'회원가입':'로그인'}</h2>${note?`<p>${esc(note)}</p>`:''}
 <div class="pv-tabs"><button type="button" data-t="in" class="${up?'':'on'}">로그인</button><button type="button" data-t="up" class="${up?'on':''}">회원가입</button></div>
 <p>${up?'아이디 하나로 PLAYVERSE의 모든 게임을 할 수 있어요. 지금까지의 기록도 계정에 저장돼요.':'미리내 레이드·미리내 2·SKYBASE 아이디로도 로그인할 수 있어요.'}</p>
 <form novalidate><label class="pv-f">아이디<input class="pv-i" name="id" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영어 소문자·숫자 3~16자"></label>
 <label class="pv-f">비밀번호<input class="pv-i" name="pw" type="password" maxlength="64" autocomplete="${up?'new-password':'current-password'}" placeholder="6자 이상"></label>
-${up?`<label class="pv-f">비밀번호 한 번 더<input class="pv-i" name="p2" type="password" maxlength="64" autocomplete="new-password"></label><p>이메일을 받지 않아서 <b>비밀번호를 잊으면 되찾을 수 없어요.</b> 꼭 기억해 두세요.</p><label class="pv-ck"><input type="checkbox" name="ok"><span>${PRIV()}를 읽었고 동의해요.</span></label>`:''}
+${up?`<label class="pv-f">비밀번호 한 번 더<input class="pv-i" name="p2" type="password" maxlength="64" autocomplete="new-password"></label><label class="pv-f">생년월일 (나이만 확인하고 저장하지 않아요)<input class="pv-i" name="bd" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="8자리 숫자, 예: 20050131"></label><p>이메일을 받지 않아서 <b>비밀번호를 잊으면 되찾을 수 없어요.</b> 꼭 기억해 두세요.</p><label class="pv-ck"><input type="checkbox" name="ok"><span>${PRIV()}를 읽었고 동의해요.</span></label>`:''}
 <p class="pv-msg"></p><button class="pv-go" type="submit">${up?'가입하기':'로그인'}</button><button class="pv-sub" type="button" data-x>닫기</button></form>`),f=b.querySelector('form'),msg=t=>{f.querySelector('.pv-msg').textContent=t},go=f.querySelector('.pv-go');
   bg.dataset.x='1';f.id.value=keep||'';b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>x.dataset.t!==tab&&form(x.dataset.t,note,f.id.value));b.querySelector('[data-x]').onclick=()=>close();setTimeout(()=>(f.id.value?f.pw:f.id).focus(),30);
   f.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;const id=f.id.value.trim().toLowerCase(),pw=f.pw.value;msg('');
     if(!/^[a-z0-9_]{3,16}$/.test(id))return msg('아이디는 영어 소문자, 숫자, _ 로 3~16자예요.');if(pw.length<6)return msg('비밀번호는 6자 이상이어야 해요.');
-    if(up&&BAN.test(id))return msg('쓸 수 없는 아이디예요.');if(up&&pw!==f.p2.value)return msg('두 비밀번호가 서로 달라요.');if(up&&!f.ok.checked)return msg('개인정보 안내를 읽고 동의해 주세요.');
+    if(up&&BAN.test(id))return msg('쓸 수 없는 아이디예요.');if(up&&pw!==f.p2.value)return msg('두 비밀번호가 서로 달라요.');if(up){const a=ageOf(f.bd.value);if(a==null)return msg('생년월일을 숫자 8자리로 써 주세요. 예: 20050131');if(a<14){f.reset();ls.set(YOUNG,Date.now());return young()}}
+    if(up&&!f.ok.checked)return msg('개인정보 안내를 읽고 동의해 주세요.');
     go.disabled=true;go.textContent='잠시만 기다리세요…';
     try{await PV.init();if(PV.user)return close();why=up?'signup':'login';const c=await lim(up?au.createUserWithEmailAndPassword(id+DOM,pw):au.signInWithEmailAndPassword(id+DOM,pw),20000);
-      if(up){const T=firebase.database.ServerValue.TIMESTAMP;db.ref('users/'+c.user.uid).update({id,created:T,last:T}).catch(()=>{});db.ref('names/'+id).set(c.user.uid).catch(()=>{})}
+      ls.del(YOUNG);if(up){const T=firebase.database.ServerValue.TIMESTAMP;db.ref('users/'+c.user.uid).update({id,created:T,last:T}).catch(()=>{});db.ref('names/'+id).set(c.user.uid).catch(()=>{})}
       if(!PV.user)await new Promise(r=>{const un=PV.on(u=>{if(u){un();r()}})});
       if(bg&&bg.contains(f))close();PV.toast(up?`환영해요, ${id}님!`:`${id}님, 로그인했어요`)}
     catch(q){why=null;msg(errT(q));go.disabled=false;go.textContent=up?'가입하기':'로그인'}}}
