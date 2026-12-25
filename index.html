@@ -50,6 +50,19 @@ a.game:hover .play,a.game:focus-visible .play{opacity:1;transform:none}
 .info p{margin:0;color:var(--dim);font-size:13.5px;line-height:1.45}
 .tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .tags span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#ffffff10;color:#cfd3e6}
+/* 새 게임 출시 배너 */
+a.hero{display:flex;align-items:center;position:relative;overflow:hidden;min-height:440px;margin:4px 0 30px;padding:34px 44px;border-radius:22px;border:1px solid #2f8fb0;color:#fff;text-decoration:none;
+  background:linear-gradient(90deg,rgba(9,8,32,.9) 0%,rgba(9,8,32,.62) 38%,rgba(9,8,32,0) 66%),url(neon-ninja-banner.jpg) 70% 60%/cover #141033;transition:border-color .18s,box-shadow .18s}
+a.hero:hover,a.hero:focus-visible{border-color:#4fe0ff;box-shadow:0 18px 50px -16px #22b8e0;outline:none}
+.hero div{max-width:430px}
+.hero .new{display:inline-block;padding:6px 14px;border-radius:8px;background:#ff2f63;font-weight:800;font-size:16px}
+.hero strong{display:block;margin:14px 0 8px;font-size:clamp(44px,7.4vw,76px);line-height:1.05;font-weight:900;word-break:keep-all}
+.hero p{margin:0 0 24px;font-size:17px;line-height:1.6;color:#dfe6ff;word-break:keep-all}
+.hero .play,body.locked .hero .play{position:static;display:inline-block;opacity:1;transform:none;padding:15px 32px;border-radius:12px;background:#4fe0ff;color:#06202a;font-size:19px}
+.hero small{display:block;margin-top:12px;font-size:13px;color:#b9c4e6}
+.art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}a.game:hover .art img{transform:scale(1.06)}
+body.locked .art img{filter:grayscale(.75) brightness(.5)}
+@media (max-width:640px){a.hero{min-height:520px;align-items:flex-end;padding:24px 22px;background:linear-gradient(0deg,rgba(9,8,32,.96) 30%,rgba(9,8,32,.55) 55%,rgba(9,8,32,0) 78%),url(neon-ninja.jpg) 88% 0/auto 72% no-repeat #0d0b28}.hero p{font-size:15.5px;margin-bottom:18px}}
 /* 로그인해야 게임을 열 수 있다 */
 #gate{display:none;margin:14px 0 26px;padding:26px 24px;border-radius:18px;background:var(--panel);border:1px solid var(--accent);text-align:center}
 #gate b{display:block;font-size:21px;margin-bottom:6px}#gate p{margin:0 0 18px;color:var(--dim);font-size:14.5px;line-height:1.55}
@@ -71,9 +84,30 @@ footer{text-align:center;color:#5d6382;font-size:12px;padding:0 0 30px}
 </header>
 
 <main>
+  <a class="hero" href="https://jaycestart.github.io/neon-ninja/">
+    <div>
+      <span class="new">새 게임 출시</span>
+      <strong>네온 닌자</strong>
+      <p>벽을 달리고, 레일을 타고, 적을 번개처럼 베세요. 구역 6개와 보스 6마리가 기다려요.</p>
+      <span class="play">플레이 ▶</span>
+      <small>PC 키보드로 하는 게임이에요</small>
+    </div>
+  </a>
   <section id="gate"><b>로그인하고 시작하세요</b><p>PLAYVERSE의 게임은 로그인하거나 회원가입해야 할 수 있어요.<br>아이디 하나로 모든 게임을 할 수 있어요.</p><button id="gin" type="button">로그인</button><button id="gup" type="button">회원가입</button></section>
   <h2>전체 게임</h2>
   <div class="grid">
+
+    <a class="game" href="https://jaycestart.github.io/neon-ninja/" style="--c:#4fe0ff">
+      <div class="art">
+        <img src="neon-ninja.jpg" alt="" width="800" height="600">
+        <span class="play">플레이 ▶</span>
+      </div>
+      <div class="info">
+        <h3>네온 닌자</h3>
+        <p>벽을 달리고 적에게 순간이동해 베는 초고속 3D 닌자 액션. 구역 6개와 보스 6마리에 도전!</p>
+        <div class="tags"><span>액션</span><span>3D</span><span>혼자</span><span>PC 키보드</span></div>
+      </div>
+    </a>
 
     <a class="game" href="https://jaycestart.github.io/mirinae-raid/" style="--c:#b48cff">
       <div class="art">
@@ -412,11 +446,12 @@ footer{text-align:center;color:#5d6382;font-size:12px;padding:0 0 30px}
 <footer>게임은 계속 추가될 예정이에요 · <a href="privacy.html">개인정보 안내</a><br>Matevio는 별도 계정을 써요</footer>
 <script>
 // 로그인 전에는 게임 링크를 잠근다. 전에 로그인한 기기는 인터넷이 느리거나 끊겨도 열어 둔다(pv-acc 는 로그아웃하면 지워진다)
-const cards=[...document.querySelectorAll('a.game')].map(a=>({a,h:a.href,p:a.querySelector('.play')}));
+const cards=[...document.querySelectorAll('a.game,a.hero')].map(a=>({a,h:a.href,p:a.querySelector('.play')}));
 function gate(){let on=!!(window.PV&&PV.user);if(!on)try{on=!!localStorage.getItem('pv-acc')}catch(e){}
-  document.body.classList.toggle('locked',!on);for(const{a,h,p}of cards){if(on)a.href=h;else a.href='#gate';p.textContent=on?'플레이 ▶':'🔒 로그인 필요'}return on}
-function ask(tab){if(window.PV)PV.open(tab,{note:'게임을 하려면 로그인이 필요해요.'});else alert('계정 서버에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.')}
-for(const{a}of cards)a.addEventListener('click',e=>{if(!gate()){e.preventDefault();ask('in')}});
+  document.body.classList.toggle('locked',!on);for(const{a,h,p}of cards){if(on)a.href=h;else a.href='#gate';p.textContent=on?'플레이 ▶':a.className==='hero'?'로그인하고 플레이 ▶':'🔒 로그인 필요'}return on}
+function ask(tab,go){if(window.PV)PV.open(tab,{note:'게임을 하려면 로그인이 필요해요.'}).then(u=>{if(u&&go)location.href=go});else alert('계정 서버에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.')}
+// 배너는 로그인하면 바로 게임으로 넘어간다
+for(const{a,h}of cards)a.addEventListener('click',e=>{if(!gate()){e.preventDefault();ask('in',a.className==='hero'?h:'')}});
 document.getElementById('gin').onclick=()=>ask('in');document.getElementById('gup').onclick=()=>ask('up');addEventListener('pageshow',gate);addEventListener('storage',gate);gate();
 </script>
 <script src="account.js?v=2"></script>
