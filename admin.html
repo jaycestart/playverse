@@ -18,6 +18,7 @@ const COL=[['아이디',r=>r.id],['가입',r=>day(r.created)],['마지막 접속
  ['SKYBASE',r=>r.u.skybase?`레벨 ${n(r.u.skybase.lvl)}, 작전 ${n(r.u.skybase.stage)}`:''],
  ['노을 질주',r=>{if(!r.u.noeul)return'';const d=un(r.u.noeul);return`골드 ${n(d.gold).toLocaleString()}, 차 ${(d.own||[]).length}대`}],
  ['네온 닌자',r=>{if(!r.u.neonninja)return'';const d=un(r.u.neonninja);return`레벨 ${n(d.lv)}, 구역 ${(d.cl||[]).filter(x=>x>0).length}개`}],
+ ['잿빛 왕관',r=>{if(!r.u.ashencrown)return'';const d=un(r.u.ashencrown);return d.v?`레벨 ${n(d.lv)}, 퀘스트 ${n(d.q)}/9`:''}],
  ['끝말잇기',r=>{if(!r.u.kkeutmal)return'';const a=Object.values(un(r.u.kkeutmal).rec||{});return`${a.reduce((t,x)=>t+n(x&&x.w),0)}승 ${a.reduce((t,x)=>t+n(x&&x.l),0)}패`}],
  ['누가 범인이냥',r=>r.u.nyang?String(un(r.u.nyang).name||'이름 없음'):''],['술래 런',r=>r.u.sullae?String(un(r.u.sullae).name||'이름 없음'):'']];
 let rows=[],turn=0;$('h').append(...COL.map(c=>{const e=document.createElement('th');e.textContent=c[0];return e}));
