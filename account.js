@@ -1,4 +1,4 @@
-/* PLAYVERSE 통합 계정: 포털과 모든 게임이 함께 쓰는 로그인.
+/* RIFTARC 통합 계정: 포털과 모든 게임이 함께 쓰는 로그인.
    같은 주소(jaycestart.github.io) 아래의 게임은 로그인 상태를 함께 쓴다. 한 곳에서 로그인하면 모두 로그인되고, 로그아웃도 함께 된다.
    게임에서 쓰는 법은 README.md 의 "통합 계정" 참고. 이 파일을 고치면 모든 게임이 함께 바뀐다. */
 (function(){
@@ -117,7 +117,7 @@ PV.toast=t=>body(()=>{css();document.querySelectorAll('.pv-toast').forEach(x=>x.
 const YOUNG='pv-young';PV.guestOk=()=>!!ls.get(YOUNG);
 function ageOf(v){const m=/^(\d{4})(\d\d)(\d\d)$/.exec(v.replace(/[^0-9]/g,''));if(!m)return null;const y=+m[1],o=+m[2],d=+m[3],t=new Date(Date.UTC(y,o-1,d)),n=new Date(Date.now()+324e5);
   if(t.getUTCMonth()!==o-1||t.getUTCDate()!==d||y<1900||t>n)return null;return n.getUTCFullYear()-y-(n.getUTCMonth()+1<o||n.getUTCMonth()+1===o&&n.getUTCDate()<d?1:0)}
-function young(){const b=show(`<div class="pv-br">PLAYVERSE</div><h2>지금은 가입할 수 없어요</h2><p>만 14세 미만은 계정을 만들 수 없어요. 입력한 생년월일은 저장하지 않았어요.</p><p><b>로그인하지 않아도 게임은 할 수 있어요.</b> 기록은 이 기기에만 저장돼요.</p><button class="pv-go" data-x>로그인 없이 하기</button>`);bg.dataset.x='1';b.querySelector('[data-x]').onclick=()=>close()}
+function young(){const b=show(`<div class="pv-br">RIFTARC</div><h2>지금은 가입할 수 없어요</h2><p>만 14세 미만은 계정을 만들 수 없어요. 입력한 생년월일은 저장하지 않았어요.</p><p><b>로그인하지 않아도 게임은 할 수 있어요.</b> 기록은 이 기기에만 저장돼요.</p><button class="pv-go" data-x>로그인 없이 하기</button>`);bg.dataset.x='1';b.querySelector('[data-x]').onclick=()=>close()}
 function errT(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');
   if(/already-in-use/.test(c))return'이미 있는 아이디예요. 다른 아이디를 고르거나 로그인하세요.';
   if(/invalid-cred|invalid-login|wrong-pass|user-not-found/.test(c))return'아이디나 비밀번호가 틀렸어요.';
@@ -127,9 +127,9 @@ function errT(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');
   return'문제가 생겼어요. 잠시 뒤에 다시 해 주세요.'+(c?` (${c})`:'')}
 const PRIV=()=>`<a href="${PV.privacy}" target="_blank" rel="noopener">개인정보 안내</a>`;
 PV.open=(tab,opt)=>new Promise(done=>body(()=>{PV.onclose=done;PV.user?panel():form(tab==='up'?'up':'in',opt&&opt.note)}));
-function form(tab,note,keep){const up=tab==='up';if(up&&Date.now()-ls.get(YOUNG)<864e5)return young();const b=show(`<div class="pv-br">PLAYVERSE</div><h2>${up?'회원가입':'로그인'}</h2>${note?`<p>${esc(note)}</p>`:''}
+function form(tab,note,keep){const up=tab==='up';if(up&&Date.now()-ls.get(YOUNG)<864e5)return young();const b=show(`<div class="pv-br">RIFTARC</div><h2>${up?'회원가입':'로그인'}</h2>${note?`<p>${esc(note)}</p>`:''}
 <div class="pv-tabs"><button type="button" data-t="in" class="${up?'':'on'}">로그인</button><button type="button" data-t="up" class="${up?'on':''}">회원가입</button></div>
-<p>${up?'아이디 하나로 PLAYVERSE의 모든 게임을 할 수 있어요. 지금까지의 기록도 계정에 저장돼요.':'미리내 레이드·미리내 2·SKYBASE 아이디로도 로그인할 수 있어요.'}</p>
+<p>${up?'아이디 하나로 RIFTARC의 모든 게임을 할 수 있어요. 지금까지의 기록도 계정에 저장돼요.':'미리내 레이드·미리내 2·SKYBASE 아이디로도 로그인할 수 있어요.'}</p>
 <form novalidate><label class="pv-f">아이디<input class="pv-i" name="id" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영어 소문자·숫자 3~16자"></label>
 <label class="pv-f">비밀번호<input class="pv-i" name="pw" type="password" maxlength="64" autocomplete="${up?'new-password':'current-password'}" placeholder="6자 이상"></label>
 ${up?`<label class="pv-f">비밀번호 한 번 더<input class="pv-i" name="p2" type="password" maxlength="64" autocomplete="new-password"></label><label class="pv-f">생년월일 (나이만 확인하고 저장하지 않아요)<input class="pv-i" name="bd" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="8자리 숫자, 예: 20050131"></label><p>이메일을 받지 않아서 <b>비밀번호를 잊으면 되찾을 수 없어요.</b> 꼭 기억해 두세요.</p><label class="pv-ck"><input type="checkbox" name="ok"><span>${PRIV()}를 읽었고 동의해요.</span></label>`:''}
@@ -145,10 +145,10 @@ ${up?`<label class="pv-f">비밀번호 한 번 더<input class="pv-i" name="p2" 
       if(!PV.user)await new Promise(r=>{const un=PV.on(u=>{if(u){un();r()}})});
       if(bg&&bg.contains(f))close();PV.toast(up?`환영해요, ${id}님!`:`${id}님, 로그인했어요`)}
     catch(q){why=null;msg(errT(q));go.disabled=false;go.textContent=up?'가입하기':'로그인'}}}
-function panel(){const b=show(`<div class="pv-br">PLAYVERSE</div><h2>${esc(PV.user.id)}님</h2><p>PLAYVERSE의 모든 게임에 이 아이디로 로그인되어 있어요. 로그아웃하면 모든 게임에서 함께 로그아웃돼요.</p><p class="pv-msg"></p><button class="pv-go" data-o>로그아웃</button><button class="pv-sub" data-x>닫기</button>${PV.isAdmin()?`<p><a href="${BASE}admin.html">관리자 화면 열기</a></p>`:''}<div class="pv-ft">${PRIV()}<button data-d>계정 삭제</button></div>`),msg=b.querySelector('.pv-msg'),o=b.querySelector('[data-o]');
+function panel(){const b=show(`<div class="pv-br">RIFTARC</div><h2>${esc(PV.user.id)}님</h2><p>RIFTARC의 모든 게임에 이 아이디로 로그인되어 있어요. 로그아웃하면 모든 게임에서 함께 로그아웃돼요.</p><p class="pv-msg"></p><button class="pv-go" data-o>로그아웃</button><button class="pv-sub" data-x>닫기</button>${PV.isAdmin()?`<p><a href="${BASE}admin.html">관리자 화면 열기</a></p>`:''}<div class="pv-ft">${PRIV()}<button data-d>계정 삭제</button></div>`),msg=b.querySelector('.pv-msg'),o=b.querySelector('[data-o]');
   bg.dataset.x='1';b.querySelector('[data-x]').onclick=()=>close();b.querySelector('[data-d]').onclick=del;let force=false;
   o.onclick=async()=>{o.disabled=true;msg.textContent='';try{await PV.logout(force);close();PV.toast('로그아웃했어요')}catch(e){o.disabled=false;force=true;msg.textContent='아직 계정에 저장하지 못한 기록이 있어요. 인터넷을 확인하고 다시 누르거나, 그대로 로그아웃하려면 한 번 더 누르세요.';o.textContent='그래도 로그아웃'}}}
-function del(){const b=show(`<div class="pv-br">PLAYVERSE</div><h2>계정 삭제</h2><p><b>${esc(PV.user.id)}</b> 계정과 모든 게임의 기록, 친구 목록이 서버에서 지워져요. <b>되돌릴 수 없어요.</b></p><form><label class="pv-f">비밀번호 확인<input class="pv-i" name="pw" type="password" autocomplete="current-password" maxlength="64"></label><p class="pv-msg"></p><button class="pv-go red" type="submit">영구 삭제</button><button class="pv-sub" type="button" data-x>취소</button></form>`),f=b.querySelector('form'),go=f.querySelector('.pv-go'),msg=f.querySelector('.pv-msg');
+function del(){const b=show(`<div class="pv-br">RIFTARC</div><h2>계정 삭제</h2><p><b>${esc(PV.user.id)}</b> 계정과 모든 게임의 기록, 친구 목록이 서버에서 지워져요. <b>되돌릴 수 없어요.</b></p><form><label class="pv-f">비밀번호 확인<input class="pv-i" name="pw" type="password" autocomplete="current-password" maxlength="64"></label><p class="pv-msg"></p><button class="pv-go red" type="submit">영구 삭제</button><button class="pv-sub" type="button" data-x>취소</button></form>`),f=b.querySelector('form'),go=f.querySelector('.pv-go'),msg=f.querySelector('.pv-msg');
   bg.dataset.x='1';b.querySelector('[data-x]').onclick=()=>panel();setTimeout(()=>f.pw.focus(),30);
   f.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;if(f.pw.value.length<6)return msg.textContent='비밀번호를 입력해 주세요.';go.disabled=true;go.textContent='지우는 중…';
     try{await removeAccount(f.pw.value);close();PV.toast('계정을 지웠어요')}catch(q){why=null;msg.textContent=errT(q);go.disabled=false;go.textContent='영구 삭제'}}}
@@ -156,7 +156,7 @@ function del(){const b=show(`<div class="pv-br">PLAYVERSE</div><h2>계정 삭제
 PV.pill=(on,pos)=>body(()=>{css();if(on&&!pill){pill=document.createElement('button');pill.type='button';pill.className='pv-pill';pill.addEventListener('pointerdown',e=>e.stopPropagation());pill.onclick=e=>{e.stopPropagation();pill.blur();PV.open()};document.body.append(pill)}if(!pill)return;if(pos!=null)pill.style.cssText=pos;pill.style.display=on?'':'none';pillUI()});
 // 조건이 맞는 화면에서만 단추를 보인다: PV.pillWhen(()=>메뉴 화면인가, 위치)
 PV.pillWhen=(f,pos)=>{let on=null;const t=()=>{const v=!!f();if(v!==on){on=v;PV.pill(v,pos)}};t();setInterval(t,300)};
-function pillUI(){if(pill)pill.textContent=PV.user?`👤 ${PV.user.id}`:PV.state==='boot'?'확인 중…':'PLAYVERSE 로그인'}
+function pillUI(){if(pill)pill.textContent=PV.user?`👤 ${PV.user.id}`:PV.state==='boot'?'확인 중…':'RIFTARC 로그인'}
 
 /* ---- 시작 ---- */
 // 다른 탭에서 로그인하면 이 탭도 따라 로그인한다
