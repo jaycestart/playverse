@@ -51,10 +51,16 @@ a.game:hover .play,a.game:focus-visible .play{opacity:1;transform:none}
 .tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .tags span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#ffffff10;color:#cfd3e6}
 /* 새 게임 출시 배너 */
-a.hero{display:flex;align-items:center;position:relative;overflow:hidden;min-height:440px;margin:4px 0 30px;padding:34px 44px;border-radius:22px;border:1px solid #2f8fb0;color:#fff;text-decoration:none;
+a.hero{display:flex;align-items:center;position:relative;overflow:hidden;min-height:440px;margin:0;grid-area:1/1;padding:34px 44px;border-radius:22px;border:1px solid #2f8fb0;color:#fff;text-decoration:none;
   background:linear-gradient(90deg,rgba(9,8,32,.9) 0%,rgba(9,8,32,.62) 38%,rgba(9,8,32,0) 66%),url(neon-ninja-banner.jpg) 70% 60%/cover #141033;transition:border-color .18s,box-shadow .18s}
 a.hero:hover,a.hero:focus-visible{border-color:#4fe0ff;box-shadow:0 18px 50px -16px #22b8e0;outline:none}
 .hero div{max-width:430px}
+/* 배너 두 장이 번갈아 나온다 */
+.heroes{display:grid;position:relative;margin:4px 0 30px}.heroes a.hero{transition:opacity .7s,visibility .7s,border-color .18s,box-shadow .18s}.heroes a[data-off]{opacity:0;visibility:hidden}
+.dots{position:absolute;right:26px;bottom:22px;display:flex;gap:4px;z-index:2}.dots button{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer}.dots button::before{content:"";display:block;width:12px;height:12px;margin:auto;border-radius:50%;background:#fff8;box-shadow:0 0 0 1px #0006;transition:.2s}.dots button.on::before{background:#fff;width:24px;border-radius:7px}
+a.hero[data-g=crown]{border-color:#a8843f;background:linear-gradient(90deg,rgba(18,13,7,.93) 0%,rgba(18,13,7,.7) 36%,rgba(18,13,7,0) 62%),url(ashen-crown-banner.jpg) 100% 55%/cover #1b150c}
+a.hero[data-g=crown]:hover,a.hero[data-g=crown]:focus-visible{border-color:#ffd37a;box-shadow:0 18px 50px -16px #c99a45}
+[data-g=crown] .new{background:#a8322a}[data-g=crown] p{color:#f0e6d2}.hero[data-g=crown] .play,body.locked .hero[data-g=crown] .play{background:#ffce6b;color:#2a1c05}[data-g=crown] small{color:#dccfb2}
 .hero .new{display:inline-block;padding:6px 14px;border-radius:8px;background:#ff2f63;font-weight:800;font-size:16px}
 .hero strong{display:block;margin:14px 0 8px;font-size:clamp(44px,7.4vw,76px);line-height:1.05;font-weight:900;word-break:keep-all}
 .hero p{margin:0 0 24px;font-size:17px;line-height:1.6;color:#dfe6ff;word-break:keep-all}
@@ -62,7 +68,7 @@ a.hero:hover,a.hero:focus-visible{border-color:#4fe0ff;box-shadow:0 18px 50px -1
 .hero small{display:block;margin-top:12px;font-size:13px;color:#b9c4e6}
 .art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}a.game:hover .art img{transform:scale(1.06)}
 body.locked .art img{filter:grayscale(.75) brightness(.5)}
-@media (max-width:640px){a.hero{min-height:520px;align-items:flex-end;padding:24px 22px;background:linear-gradient(0deg,rgba(9,8,32,.96) 30%,rgba(9,8,32,.55) 55%,rgba(9,8,32,0) 78%),url(neon-ninja.jpg) 88% 0/auto 72% no-repeat #0d0b28}.hero p{font-size:15.5px;margin-bottom:18px}}
+@media (max-width:640px){a.hero{min-height:520px;align-items:flex-end;padding:24px 22px;background:linear-gradient(0deg,rgba(9,8,32,.96) 30%,rgba(9,8,32,.55) 55%,rgba(9,8,32,0) 78%),url(neon-ninja.jpg) 88% 0/auto 72% no-repeat #0d0b28}.hero p{font-size:15.5px;margin-bottom:18px}a.hero[data-g=crown]{background:linear-gradient(0deg,rgba(18,13,7,.97) 34%,rgba(18,13,7,.6) 56%,rgba(18,13,7,0) 76%),url(ashen-crown-banner.jpg) 84% 0/auto 74% no-repeat #150f08}.dots{top:16px;bottom:auto;right:14px}}
 /* 로그인해야 게임을 열 수 있다 */
 #gate{display:none;margin:14px 0 26px;padding:26px 24px;border-radius:18px;background:var(--panel);border:1px solid var(--accent);text-align:center}
 #gate b{display:block;font-size:21px;margin-bottom:6px}#gate p{margin:0 0 18px;color:var(--dim);font-size:14.5px;line-height:1.55}
@@ -84,7 +90,14 @@ footer{text-align:center;color:#5d6382;font-size:12px;padding:0 0 30px}
 </header>
 
 <main>
-  <a class="hero" href="https://jaycestart.github.io/neon-ninja/">
+  <div class="heroes" id="heroes">
+  <a class="hero" data-g="crown" href="https://jaycestart.github.io/ashen-crown/"><div>
+    <span class="new">친구와 함께 하기 추가</span>
+    <strong>잿빛 왕관</strong>
+    <p>검을 들고 죽은 왕들의 던전에 도전하세요. 방 번호만 알려 주면 네 명까지 함께 싸울 수 있어요.</p>
+    <span class="play">플레이 ▶</span>
+    <small>PC 키보드로 하는 게임이에요</small></div></a>
+  <a class="hero" data-off href="https://jaycestart.github.io/neon-ninja/">
     <div>
       <span class="new">새 게임 출시</span>
       <strong>네온 닌자</strong>
@@ -93,6 +106,8 @@ footer{text-align:center;color:#5d6382;font-size:12px;padding:0 0 30px}
       <small>PC 키보드로 하는 게임이에요</small>
     </div>
   </a>
+  <div class="dots"><button type="button" aria-label="잿빛 왕관 배너 보기"></button><button type="button" aria-label="네온 닌자 배너 보기"></button></div>
+  </div>
   <section id="gate"><b>로그인하고 시작하세요</b><p>PLAYVERSE의 게임은 로그인하거나 회원가입해야 할 수 있어요.<br>아이디 하나로 모든 게임을 할 수 있어요.</p><button id="gin" type="button">로그인</button><button id="gup" type="button">회원가입</button></section>
   <h2>전체 게임</h2>
   <div class="grid">
@@ -117,7 +132,7 @@ footer{text-align:center;color:#5d6382;font-size:12px;padding:0 0 30px}
       <div class="info">
         <h3>잿빛 왕관</h3>
         <p>기사가 되어 들판과 던전을 탐험하는 3D 액션 RPG. 스킬과 장비를 키워 보스 셋을 쓰러뜨리자!</p>
-        <div class="tags"><span>액션 RPG</span><span>3D</span><span>혼자</span><span>PC 키보드</span></div>
+        <div class="tags"><span>친구와</span><span>액션 RPG</span><span>3D</span><span>혼자</span><span>PC 키보드</span></div>
       </div>
     </a>
 
@@ -501,15 +516,19 @@ footer{text-align:center;color:#5d6382;font-size:12px;padding:0 0 30px}
 <footer>게임은 계속 추가될 예정이에요 · <a href="privacy.html">개인정보 안내</a><br>Matevio는 별도 계정을 써요</footer>
 <script>
 // 로그인 전에는 게임 링크를 잠근다. 전에 로그인한 기기는 인터넷이 느리거나 끊겨도 열어 둔다(pv-acc 는 로그아웃하면 지워진다)
+// 배너 넘기기: 7초마다, 가리키거나 고르고 있을 때는 멈춘다
+{const H=document.getElementById('heroes'),A=[...H.querySelectorAll('a.hero')],D=[...H.querySelectorAll('.dots button')];let n=0,t=0;const go=i=>{n=i;t=0;A.forEach((a,k)=>a.toggleAttribute('data-off',k!==i));D.forEach((d,k)=>d.classList.toggle('on',k===i))};D.forEach((d,i)=>d.onclick=()=>go(i));go(0);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(document.hidden||H.matches(':hover')||H.contains(document.activeElement))return;if(++t>=7)go((n+1)%A.length)},1000)}
 const cards=[...document.querySelectorAll('a.game,a.hero')].map(a=>({a,h:a.href,p:a.querySelector('.play')}));
-function gate(){let on=!!(window.PV&&PV.user);if(!on)try{on=!!localStorage.getItem('pv-acc')}catch(e){}
+function gate(){let on=!!(window.PV&&PV.user);if(!on)try{on=!!(localStorage.getItem('pv-acc')||localStorage.getItem('pv-young'))}catch(e){} // pv-young: 14세 미만이라 가입할 수 없는 기기는 손님으로 열어 준다
+ 
   document.body.classList.toggle('locked',!on);for(const{a,h,p}of cards){if(on)a.href=h;else a.href='#gate';p.textContent=on?'플레이 ▶':a.className==='hero'?'로그인하고 플레이 ▶':'🔒 로그인 필요'}return on}
-function ask(tab,go){if(window.PV)PV.open(tab,{note:'게임을 하려면 로그인이 필요해요.'}).then(u=>{if(u&&go)location.href=go});else alert('계정 서버에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.')}
+function ask(tab,go){if(window.PV)PV.open(tab,{note:'게임을 하려면 로그인이 필요해요.'}).then(u=>{if(gate()&&go&&u)location.href=go});else alert('계정 서버에 연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요.')}
 // 배너는 로그인하면 바로 게임으로 넘어간다
 for(const{a,h}of cards)a.addEventListener('click',e=>{if(!gate()){e.preventDefault();ask('in',a.className==='hero'?h:'')}});
 document.getElementById('gin').onclick=()=>ask('in');document.getElementById('gup').onclick=()=>ask('up');addEventListener('pageshow',gate);addEventListener('storage',gate);gate();
 </script>
-<script src="account.js?v=2"></script>
+<script src="account.js?v=3"></script>
 <script>
 // 여기서 한 번 로그인하면 같은 주소 아래의 모든 게임에 함께 로그인된다
 {const b=document.getElementById('acct'),t=()=>b.textContent=PV.user?'👤 '+PV.user.id:PV.state==='boot'?'확인 중…':'로그인',a=()=>document.getElementById('adm').hidden=!PV.isAdmin();b.onclick=()=>PV.open();PV.on(()=>{t();a();gate()});t();a()}
