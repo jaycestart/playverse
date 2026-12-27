@@ -166,7 +166,7 @@ function pillUI(){if(pill)pill.textContent=PV.user?`👤 ${PV.user.id}`:PV.state
 
 /* ---- 시작 ---- */
 // 레벨·업적·랭킹(arc.js)은 게임이 뜬 뒤에 천천히 불러온다. 못 불러와도 로그인과 게임은 그대로 된다
-if(!window.PV_NOARC)(window.RG?Promise.resolve():js(BASE+'games.js?v=1')).then(()=>js(BASE+'arc.js?v=2')).catch(()=>{PV._pq=null});
+if(!window.PV_NOARC)(window.RG?Promise.resolve():js(BASE+'games.js?v=2')).then(()=>js(BASE+'arc.js?v=2')).catch(()=>{PV._pq=null});
 // 다른 탭에서 로그인하면 이 탭도 따라 로그인한다
 addEventListener('storage',e=>{if(e.key===FLAG&&e.newValue&&!ini)PV.init().catch(()=>{})});
 if([FLAG,...OLD].some(k=>ls.get(k)))PV.init().catch(()=>{});
