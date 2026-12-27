@@ -12,7 +12,9 @@ const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src
 const lim=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('net')),ms))]);
 const subs=[],hooks=[],syncs=[];let ini=null,au=null,db=null,off=0,why=null,first=true;
 const PV=window.PV={user:null,state:'boot',privacy:BASE+'privacy.html',home:BASE};
-const now=()=>Date.now()+off;
+const now=()=>Date.now()+off;PV.now=now;
+// 한 판이 끝나면 게임이 부른다. arc.js 가 오기 전에 부른 것은 모아 두었다가 넘긴다
+PV._pq=[];PV.play=o=>{PV._pq&&PV._pq.push(o)};PV.arcReady=new Promise(ok=>{PV._arcOk=ok});
 
 /* ---- 로그인 상태 ---- */
 function emit(w,old){for(const f of subs.slice())try{f(PV.user,w,old)}catch(e){console.error(e)}pillUI()}
@@ -49,10 +51,14 @@ PV.logout=async(force)=>{if(!PV.user)return;if(!force)for(const h of hooks.slice
 async function removeAccount(pw){const u=PV.user;await PV.init();const cu=au.currentUser;if(!cu||cu.uid!==u.uid)throw Error('net');
   await cu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.id+DOM,pw));
   const kids=p=>db.ref(p).once('value').then(s=>Object.keys(s.val()||{}),()=>[]);
-  const fr=await kids('friends/'+u.uid),inv=await kids('invites/'+u.uid),inv2=await kids('invites2/'+u.uid);
+  const fr=await kids('friends/'+u.uid),inv=await kids('invites/'+u.uid),inv2=await kids('invites2/'+u.uid),inv3=await kids('inv/'+u.uid);
+  // 커뮤니티 글·댓글·리뷰·랭킹. 새 규칙이 아직 없는 서버에서는 읽기가 거절되고 지울 것도 없다
+  const own=p=>db.ref(p).orderByChild('u').equalTo(u.uid).once('value').then(s=>Object.keys(s.val()||{}).map(k=>p+'/'+k),()=>[]);const po=await own('post'),cm=await own('cmt');
   await lim(db.ref('users/'+u.uid).remove(),12000);
   const ps=['users2/'+u.uid,'pub/'+u.uid,'pub2/'+u.uid,'fame/'+u.uid,'names/'+u.id];
   for(const f of fr)ps.push('friends/'+u.uid+'/'+f,'friends/'+f+'/'+u.uid);for(const f of inv)ps.push('invites/'+u.uid+'/'+f);for(const f of inv2)ps.push('invites2/'+u.uid+'/'+f);
+  for(const f of inv3)ps.push('inv/'+u.uid+'/'+f);ps.push(...po,...cm);
+  const gk=window.RG?RG.G.map(g=>g.k):[],soft=['wt/'+u.uid,'arc/'+u.uid,'arcp/'+u.uid,'on/'+u.uid];for(const g of gk){soft.push('rev/'+g+'/'+u.uid)}for(const p of['a','w0','w1','s0','s1'])for(const g of['_xp',...gk])soft.push(`rank/${p}/${g}/${u.uid}`);await lim(Promise.allSettled(soft.map(p=>db.ref(p).remove())),15000);
   const rs=await lim(Promise.allSettled(ps.map(p=>db.ref(p).remove())),15000);const bad=ps.filter((p,i)=>rs[i].status!=='fulfilled');
   if(bad.some(p=>/^users2/.test(p)))throw Error('net');
   await db.ref('users/'+u.uid).remove();why='delete';await cu.delete();return bad}
@@ -145,10 +151,10 @@ ${up?`<label class="pv-f">비밀번호 한 번 더<input class="pv-i" name="p2" 
       if(!PV.user)await new Promise(r=>{const un=PV.on(u=>{if(u){un();r()}})});
       if(bg&&bg.contains(f))close();PV.toast(up?`환영해요, ${id}님!`:`${id}님, 로그인했어요`)}
     catch(q){why=null;msg(errT(q));go.disabled=false;go.textContent=up?'가입하기':'로그인'}}}
-function panel(){const b=show(`<div class="pv-br">RIFTARC</div><h2>${esc(PV.user.id)}님</h2><p>RIFTARC의 모든 게임에 이 아이디로 로그인되어 있어요. 로그아웃하면 모든 게임에서 함께 로그아웃돼요.</p><p class="pv-msg"></p><button class="pv-go" data-o>로그아웃</button><button class="pv-sub" data-x>닫기</button>${PV.isAdmin()?`<p><a href="${BASE}admin.html">관리자 화면 열기</a></p>`:''}<div class="pv-ft">${PRIV()}<button data-d>계정 삭제</button></div>`),msg=b.querySelector('.pv-msg'),o=b.querySelector('[data-o]');
+function panel(){const b=show(`<div class="pv-br">RIFTARC</div><h2>${esc(PV.user.id)}님</h2><p>RIFTARC의 모든 게임에 이 아이디로 로그인되어 있어요. 로그아웃하면 모든 게임에서 함께 로그아웃돼요.</p><p class="pv-msg"></p><button class="pv-go" data-o>로그아웃</button><button class="pv-sub" data-x>닫기</button>${PV.isAdmin()?`<p><a href="${BASE}#/mod">관리자 화면 열기</a></p>`:''}<div class="pv-ft">${PRIV()}<button data-d>계정 삭제</button></div>`),msg=b.querySelector('.pv-msg'),o=b.querySelector('[data-o]');
   bg.dataset.x='1';b.querySelector('[data-x]').onclick=()=>close();b.querySelector('[data-d]').onclick=del;let force=false;
   o.onclick=async()=>{o.disabled=true;msg.textContent='';try{await PV.logout(force);close();PV.toast('로그아웃했어요')}catch(e){o.disabled=false;force=true;msg.textContent='아직 계정에 저장하지 못한 기록이 있어요. 인터넷을 확인하고 다시 누르거나, 그대로 로그아웃하려면 한 번 더 누르세요.';o.textContent='그래도 로그아웃'}}}
-function del(){const b=show(`<div class="pv-br">RIFTARC</div><h2>계정 삭제</h2><p><b>${esc(PV.user.id)}</b> 계정과 모든 게임의 기록, 친구 목록이 서버에서 지워져요. <b>되돌릴 수 없어요.</b></p><form><label class="pv-f">비밀번호 확인<input class="pv-i" name="pw" type="password" autocomplete="current-password" maxlength="64"></label><p class="pv-msg"></p><button class="pv-go red" type="submit">영구 삭제</button><button class="pv-sub" type="button" data-x>취소</button></form>`),f=b.querySelector('form'),go=f.querySelector('.pv-go'),msg=f.querySelector('.pv-msg');
+function del(){const b=show(`<div class="pv-br">RIFTARC</div><h2>계정 삭제</h2><p><b>${esc(PV.user.id)}</b> 계정과 모든 게임의 기록, 랭킹, 직접 쓴 글, 친구 목록이 서버에서 지워져요. <b>되돌릴 수 없어요.</b></p><form><label class="pv-f">비밀번호 확인<input class="pv-i" name="pw" type="password" autocomplete="current-password" maxlength="64"></label><p class="pv-msg"></p><button class="pv-go red" type="submit">영구 삭제</button><button class="pv-sub" type="button" data-x>취소</button></form>`),f=b.querySelector('form'),go=f.querySelector('.pv-go'),msg=f.querySelector('.pv-msg');
   bg.dataset.x='1';b.querySelector('[data-x]').onclick=()=>panel();setTimeout(()=>f.pw.focus(),30);
   f.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;if(f.pw.value.length<6)return msg.textContent='비밀번호를 입력해 주세요.';go.disabled=true;go.textContent='지우는 중…';
     try{await removeAccount(f.pw.value);close();PV.toast('계정을 지웠어요')}catch(q){why=null;msg.textContent=errT(q);go.disabled=false;go.textContent='영구 삭제'}}}
@@ -159,6 +165,8 @@ PV.pillWhen=(f,pos)=>{let on=null;const t=()=>{const v=!!f();if(v!==on){on=v;PV.
 function pillUI(){if(pill)pill.textContent=PV.user?`👤 ${PV.user.id}`:PV.state==='boot'?'확인 중…':'RIFTARC 로그인'}
 
 /* ---- 시작 ---- */
+// 레벨·업적·랭킹(arc.js)은 게임이 뜬 뒤에 천천히 불러온다. 못 불러와도 로그인과 게임은 그대로 된다
+if(!window.PV_NOARC)(window.RG?Promise.resolve():js(BASE+'games.js?v=1')).then(()=>js(BASE+'arc.js?v=1')).catch(()=>{PV._pq=null});
 // 다른 탭에서 로그인하면 이 탭도 따라 로그인한다
 addEventListener('storage',e=>{if(e.key===FLAG&&e.newValue&&!ini)PV.init().catch(()=>{})});
 if([FLAG,...OLD].some(k=>ls.get(k)))PV.init().catch(()=>{});
