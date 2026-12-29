@@ -58,7 +58,7 @@ async function removeAccount(pw){const u=PV.user;await PV.init();const cu=au.cur
   const ps=['users2/'+u.uid,'pub/'+u.uid,'pub2/'+u.uid,'fame/'+u.uid,'names/'+u.id];
   for(const f of fr)ps.push('friends/'+u.uid+'/'+f,'friends/'+f+'/'+u.uid);for(const f of inv)ps.push('invites/'+u.uid+'/'+f);for(const f of inv2)ps.push('invites2/'+u.uid+'/'+f);
   for(const f of inv3)ps.push('inv/'+u.uid+'/'+f);ps.push(...po,...cm);
-  const gk=window.RG?RG.G.map(g=>g.k):[],soft=['wt/'+u.uid,'arc/'+u.uid,'arcp/'+u.uid,'on/'+u.uid];for(const g of gk){soft.push('rev/'+g+'/'+u.uid)}for(const p of['a','w0','w1','s0','s1'])for(const g of['_xp',...gk])soft.push(`rank/${p}/${g}/${u.uid}`);await lim(Promise.allSettled(soft.map(p=>db.ref(p).remove())),15000);
+  const gk=window.RG?(RG.all||RG.G).map(g=>g.k):[],soft=['wt/'+u.uid,'arc/'+u.uid,'arcp/'+u.uid,'on/'+u.uid];for(const g of gk){soft.push('rev/'+g+'/'+u.uid)}for(const p of['a','w0','w1','s0','s1'])for(const g of['_xp',...gk])soft.push(`rank/${p}/${g}/${u.uid}`);await lim(Promise.allSettled(soft.map(p=>db.ref(p).remove())),15000);
   const rs=await lim(Promise.allSettled(ps.map(p=>db.ref(p).remove())),15000);const bad=ps.filter((p,i)=>rs[i].status!=='fulfilled');
   if(bad.some(p=>/^users2/.test(p)))throw Error('net');
   await db.ref('users/'+u.uid).remove();why='delete';await cu.delete();return bad}
@@ -166,7 +166,7 @@ function pillUI(){if(pill)pill.textContent=PV.user?`👤 ${PV.user.id}`:PV.state
 
 /* ---- 시작 ---- */
 // 레벨·업적·랭킹(arc.js)은 게임이 뜬 뒤에 천천히 불러온다. 못 불러와도 로그인과 게임은 그대로 된다
-if(!window.PV_NOARC)(window.RG?Promise.resolve():js(BASE+'games.js?v=3')).then(()=>js(BASE+'arc.js?v=3')).catch(()=>{PV._pq=null});
+if(!window.PV_NOARC)(window.RG?Promise.resolve():js(BASE+'games.js?v=4')).then(()=>js(BASE+'arc.js?v=4')).catch(()=>{PV._pq=null});
 // 다른 탭에서 로그인하면 이 탭도 따라 로그인한다
 addEventListener('storage',e=>{if(e.key===FLAG&&e.newValue&&!ini)PV.init().catch(()=>{})});
 if([FLAG,...OLD].some(k=>ls.get(k)))PV.init().catch(()=>{});
